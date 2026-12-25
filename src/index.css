@@ -1,0 +1,223 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #0B0B0E;
+  --color-surface: #141418;
+  --color-surface-elevated: #1A1A20;
+  --color-crimson: #DC2626;
+  --color-crimson-deep: #B91C1C;
+  --color-hairline: rgba(255, 255, 255, 0.08);
+  --color-hairline-strong: rgba(255, 255, 255, 0.14);
+  --color-ink: #F8FAFC;
+  --color-ink-muted: #94A3B8;
+
+  --font-display: "Plus Jakarta Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+}
+
+@layer base {
+  html {
+    background-color: #0B0B0E;
+    color: #F8FAFC;
+    font-family: var(--font-body);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  html[dir="rtl"] {
+    font-family: var(--font-arabic);
+  }
+
+  body {
+    background-color: #0B0B0E;
+    color: #F8FAFC;
+    overflow-x: clip;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  /* Optical compensation for light type on dark surfaces */
+  html[dir="ltr"] body {
+    letter-spacing: 0.008em;
+  }
+
+  /* Clean scrollbar matching obsidian palette */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0B0B0E;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #27272E;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #DC2626;
+  }
+}
+
+/* Subtle crimson editorial halo lighting */
+.crimson-halo {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(185, 28, 28, 0.24) 0%,
+    rgba(185, 28, 28, 0.08) 42%,
+    rgba(11, 11, 14, 0) 72%
+  );
+}
+
+.crimson-halo-soft {
+  background: radial-gradient(
+    circle at center,
+    rgba(220, 38, 38, 0.16) 0%,
+    rgba(185, 28, 28, 0.05) 45%,
+    rgba(11, 11, 14, 0) 70%
+  );
+}
+
+/* Fine film grain overlay for depth without visual noise */
+.editorial-grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Subtle compositor-only scroll reveal */
+.reveal-section {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-section {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee-track {
+    animation: none !important;
+  }
+}
+
+/* Quiet editorial marquee divider */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marquee-scroll-rtl {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+html[dir="rtl"] .marquee-track {
+  animation-name: marquee-scroll-rtl;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Modal fade + scale */
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-modal-in {
+  animation: modal-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Subtle focus rings for keyboard navigation */
+.focus-ring:focus-visible {
+  outline: 2px solid #DC2626;
+  outline-offset: 2px;
+}
+
+/* Custom dual-layer trailing cursor (desktop fine pointer only) */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.has-custom-cursor,
+  html.has-custom-cursor body,
+  html.has-custom-cursor a,
+  html.has-custom-cursor button,
+  html.has-custom-cursor [role="button"],
+  html.has-custom-cursor [role="tab"] {
+    cursor: none !important;
+  }
+
+  html.has-custom-cursor input:not([type="range"]),
+  html.has-custom-cursor textarea,
+  html.has-custom-cursor select,
+  html.has-custom-cursor [contenteditable="true"] {
+    cursor: text !important;
+  }
+}
+
+.custom-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  background-color: rgba(220, 38, 38, 0.24);
+  pointer-events: none;
+  z-index: 9998;
+  will-change: transform, opacity;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.custom-cursor-ring[data-hover="true"] {
+  background-color: rgba(220, 38, 38, 0.34);
+}
+
+.custom-cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background-color: #DC2626;
+  pointer-events: none;
+  z-index: 9999;
+  will-change: transform, opacity;
+  transition: opacity 0.2s ease;
+}
+
